@@ -1,4 +1,4 @@
-# OOXX Overdrive V0.5 Online
+# OOXX Overdrive V0.6 Online
 
 本機測試：安裝 Node.js 20 以上，解壓縮後在專案資料夾執行 `npm start`，開啟 http://localhost:3000 ，用兩個瀏覽器視窗測試快速配對或私人房間。
 
