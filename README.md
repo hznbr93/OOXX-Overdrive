@@ -1,15 +1,5 @@
-# OOXX Overdrive V0.9 Online
-
-本機測試：安裝 Node.js 20 以上，解壓縮後在專案資料夾執行 `npm start`，開啟 http://localhost:3000 ，用兩個瀏覽器視窗測試快速配對或私人房間。
-
-公開部署：將此資料夾內的 package.json、server.js、public 資料夾上傳至 GitHub 新 repository 的根目錄。到 https://dashboard.render.com/ 建立 Web Service，連接該 repository，Runtime 選 Node，Build Command 填 `npm install`，Start Command 填 `npm start`，Instance Type 選 Free（若可用），部署完成後分享 Render 顯示的 onrender.com 網址。不要使用 Static Site。
-
-線上對局固定六回合壽命、道具等權重；本機模式可調參數。伺服器保存對局及驗證操作，瀏覽器每 500ms 查詢狀態。對戰中主動退出或斷線超過兩分鐘會判負，對手可取得結算結果；等待中退出則取消房間；不支援重新連線、線上重賽或永久戰績。免費服務休眠或重啟會清除記憶體中的對局。
-
-V0.7：修正擴張後小棋盤尺寸，所有格子固定正方形並等比例縮放。
-
-V0.8：棋子、道具及壽命數字脫離格子排版；固定正方形。
-
-V0.9：新增線上退出、投降確認及伺服器判負；結束後返回本機主畫面。
-
-V0.10：新增單機電腦對戰。玩家 O、電腦 X，先手由引擎隨機決定；電腦使用棋盤局勢評估，支援選區、放棋、滑動及道具。沿用本機測試設定。
+# OOXX Overdrive V0.11
+Node.js 20+；npm start，開啟 http://localhost:3000。
+Render：將本資料夾內的檔案（public、server.js、package.json）上傳至 GitHub 根目錄，Root Directory 留空，Build Command npm install，Start Command npm start。不要上傳 accounts.json。
+首頁提供帳密註冊/登入與遊客；排位需要登入，與一般配對隔離，目前沒有積分。一般及排位採固定規則，私人房間採房主建立時的設定。單機設定於開局前選擇。
+帳號以 scrypt 加鹽雜湊儲存於 accounts.json；可用 ACCOUNTS_FILE 指向持久化磁碟上的檔案。Render 免費服務的本機檔案不保證跨部署或重啟保留，正式帳號服務需要持久化資料庫或磁碟。登入 session 在記憶體中，重新整理後需要重新登入；遊戲房間同樣暫存。無 email 或密碼復原功能。
