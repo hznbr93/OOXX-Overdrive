@@ -37,16 +37,32 @@ $('quick').onclick=()=>connect('quick');$('host').onclick=()=>setup('host');$('j
 
 initAudioSettings();
 
-// Isolated guided practice; never mutates the actual match state.
-(()=>{let lesson=0,stage=0,board=[],size=5,done=false;const lessons=[
-['區域選擇','整場大棋盤是 3×3。選擇未被占領的大格後，對手在該區域先下。請點中央大格。'],
-['放棋與五連線','小棋盤初始 5×5。第一手必須放棋，任意水平、垂直或斜向連續五顆同色棋子即可取得大格。請完成 O 的五連線。'],
-['滑動與壽命','每顆棋子預設存活六個己方回合，第七個己方回合開始前消失。第二個己方回合起可以滑動自己的棋子到上下左右相鄰空格，壽命重置為六。先選取壽命只剩 1 的 O，再點相鄰高亮空格。'],
-['道具觸發','第三輪起，每次玩家回合開始會重新抽取道具及位置。放棋或滑入道具格必須觸發效果。請放棋到爆破道具，再選擇對手棋子。'],
-['棋盤擴張','擴張會隨機選擇一個合法方向，延伸完整一行或一列，最大範圍 11×11。請踩上擴張道具，看看棋盤如何增加。'],
-['整場勝利','取得大格後繼續選區，雙方輪流取得選區權。大棋盤三格連線即整場獲勝；九格占滿無連線為和局。請點亮第三個大格完成 O 的三連線。']];
-let width=5,height=5;function init(){stage=0;done=false;width=height=size=(lesson===0||lesson===5)?3:5;board=Array(size*size).fill('');if(lesson===1){[10,11,12,13].forEach(i=>board[i]='O');board[7]='X'}if(lesson===2){board[12]='O';board[8]='X'}if(lesson===3)board[8]='X';if(lesson===5){board[0]=board[1]='O';board[4]='X'}$('tutorialFeedback').textContent='請操作高亮格子。';render()}
-function hint(){return done?-1:[4,14,stage===0?12:13,stage===0?12:8,12,2][lesson]}
-function render(){$('tutorialProgress').textContent=`第 ${lesson+1} / ${lessons.length} 課 · 互動練習`;$('tutorialTitle').textContent=lessons[lesson][0];$('tutorialText').textContent=lessons[lesson][1];let b=$('tutorialBoard');b.style.gridTemplateColumns=`repeat(${width},minmax(0,1fr))`;b.replaceChildren();board.forEach((v,i)=>{let c=document.createElement('button');c.type='button';c.className='cell '+v+(i===hint()?' hint':'');c.disabled=i!==hint();c.setAttribute('aria-label',`第 ${Math.floor(i/width)+1} 行第 ${i%width+1} 格 ${v}`);c.textContent=v;if(lesson===2&&v==='O')c.insertAdjacentHTML('beforeend',`<span class="life">${done?6:1}</span>`);if((lesson===3||lesson===4)&&stage===0&&!done&&i===12)c.innerHTML=items[lesson===3?0:6][0];c.onclick=()=>act(i);b.append(c)});$('tutorialPrev').disabled=lesson===0;$('tutorialNext').disabled=!done;$('tutorialNext').textContent=lesson===lessons.length-1?'完成教學':'下一課 →'}
-function act(i){if(i!==hint())return;let msg='完成！';if(lesson===0){msg='已選擇中央區域，接下來由 X 先下。';OoxxAudio.play('click')}if(lesson===1){board[i]='O';OoxxAudio.play('award',{owner:'O'});msg='五顆 O 連成一線，取得此大格！'}if(lesson===2){if(stage===0){stage=1;$('tutorialFeedback').textContent='已選取 O，點右側空格滑動。';render();return}board[12]='';board[13]='O';OoxxAudio.play('slide',{owner:'O'});msg='滑動成功，壽命從 1 恢復為 6。'}if(lesson===3){if(stage===0){board[i]='O';stage=1;$('tutorialFeedback').textContent='已觸發爆破，選擇紅色 X。';OoxxAudio.play('place',{owner:'O'});render();return}board[i]='';OoxxAudio.play('blast');msg='爆破成功，移除對手棋子。'}if(lesson===4){board[i]='O';board=Array.from({length:5},(_,r)=>[...board.slice(r*5,r*5+5),'']).flat();width=6;OoxxAudio.play('expand',{row:[0,1,2,3,4]});msg='示範向右擴張：5×5 → 6×5，沒有缺角。'}if(lesson===5){board[i]='O';OoxxAudio.play('matchWin');msg='大棋盤三格連線，整場獲勝！'}done=true;$('tutorialFeedback').textContent=msg;render()}
-$('tutorialHome').onclick=()=>{lesson=0;page('tutorial');init()};$('tutorialBack').onclick=()=>page('home');$('tutorialPrev').onclick=()=>{if(lesson>0){lesson--;init()}};$('tutorialRetry').onclick=init;$('tutorialNext').onclick=()=>{if(!done)return;if(lesson===lessons.length-1){page('home');return}lesson++;init()};items.forEach((v,i)=>{let b=document.createElement('button');b.innerHTML=v[0]+' '+v[1];b.onclick=()=>{$('tutorialSkillInfo').textContent=v[1]+'：'+v[2];OoxxAudio.play(['blast','swap','anchor','seal','phantom','coin','expand'][i],{row:[0,1,2,3,4]})};$('tutorialSkills').append(b)});})();
+// Isolated scripted lessons; reuse battle animation renderer, never mutate match state.
+(()=>{
+const lessons=[
+['區域選擇','選擇未占領的大格後，由對手在小棋盤先下。請點中央大格。'],
+['放棋與五連線','小棋盤初始 5×5。任意水平、垂直或斜向連續五顆同色棋子即可取得大格。請完成 O 的五連線。'],
+['滑動與壽命','每顆棋子預設存活六個己方回合。第二個己方回合起可滑動至上下左右相鄰空格，重置壽命。請移動剩 1 回合的 O。'],
+...items.map(v=>[v[1],v[2]+'。第三輪起每次回合更新道具，放棋或滑入道具格必須觸發。請先踩上高亮道具。']),
+['整場勝利','大棋盤三格連線即整場獲勝；九格占滿無連線為和局。請完成 O 的三格連線。']];
+let lesson=0,stage=0,board=[],life={},width=5,height=5,done=false,locked=false,blocked=-1;
+const B=()=> $('tutorialBoard'), feedback=t=>$('tutorialFeedback').textContent=t;
+function init(){stage=0;done=false;locked=false;blocked=-1;life={};width=height=(lesson===0||lesson===10)?3:5;board=Array(width*height).fill('');if(lesson===1){[10,11,12,13].forEach(i=>board[i]='O');board[7]='X'}if(lesson===2){board[12]='O';life[12]=1;board[8]='X'}if(lesson>=3&&lesson<=9){board[8]='X';board[6]='O';life[6]=1}if(lesson===10){board[0]=board[1]='O';board[4]='X'}feedback('請操作高亮格子。');render()}
+function hint(){if(done||locked)return -1;if(lesson===0)return 4;if(lesson===1)return 14;if(lesson===2)return stage===0?12:13;if(lesson===10)return 2;if(stage===0)return 12;return [8,stage===1?6:8,6,7,11,-1,-1][lesson-3]}
+function render(){ $('tutorialProgress').textContent=`第 ${lesson+1} / ${lessons.length} 課 · 互動練習`;$('tutorialTitle').textContent=lessons[lesson][0];$('tutorialText').textContent=lessons[lesson][1];const b=B();b.style.gridTemplateColumns=`repeat(${width},minmax(0,1fr))`;b.replaceChildren();board.forEach((v,i)=>{const c=document.createElement('button');c.type='button';c.dataset.i=i;c.className='cell '+v+(i===hint()?' hint':'');c.disabled=i!==hint();c.setAttribute('aria-label',`第 ${Math.floor(i/width)+1} 行第 ${i%width+1} 格 ${v}`);if(v)c.innerHTML=`<span class="piece ${life[i]===1?'warn':''}">${v}</span>${width!==3?`<span class="life">${life[i]??6}</span>`:''}`;else if(i===blocked)c.innerHTML='<span class="block-mark">×</span>';else if(lesson>=3&&lesson<=9&&stage===0&&!done&&i===12)c.innerHTML=`<span class="item">${items[lesson-3][0]}</span>`;c.onclick=()=>act(i);b.append(c)});$('tutorialPrev').disabled=locked||lesson===0;$('tutorialRetry').disabled=locked;$('tutorialBack').disabled=locked;$('tutorialNext').disabled=locked||!done;$('tutorialNext').textContent=lesson===10?'完成教學':'下一課 →';$('tutorialSkills').querySelectorAll('button').forEach(b=>b.disabled=locked)}
+async function fx(kind,data={}){render();await playEffect({kind,...data},null,visualEpoch,B())}
+async function act(i){if(i!==hint())return;locked=true;let msg='完成！';try{
+if(lesson===0){board[i]='O';await fx('place',{i,owner:'O'});msg='已選擇中央區域，接下來由 X 先下。'}
+else if(lesson===1||lesson===10){board[i]='O';await fx('place',{i,owner:'O'});await fx('award',{owner:'O',macro:lesson===10,line:lesson===10?[0,1,2]:[10,11,12,13,14],frame:{b:board.map(owner=>owner?{owner}:null)}});msg=lesson===10?'大棋盤三格連線，整場獲勝！':'五顆 O 連成一線，取得此大格！';OoxxAudio.play(lesson===10?'matchWin':'regionWin')}
+else if(lesson===2){if(stage===0){stage=1;feedback('已選取 O，點右側空格滑動。');return}board[12]='';delete life[12];board[13]='O';life[13]=6;await fx('slide',{from:12,i:13,owner:'O'});msg='滑動成功，壽命從 1 恢復為 6。'}
+else {let type=lesson-3;if(stage===0){board[i]='O';stage=1;await fx('place',{i,owner:'O'});if(type===5){let owner=Math.random()<.5?'O':'X';await fx('coin',{owner});msg=`硬幣落定：${owner} 取得大格！`}
+else if(type===6){let old=board.slice(),oldLife=life;board=[];life={};for(let r=0;r<5;r++){for(let c=0;c<5;c++){board.push(old[r*5+c]);if(oldLife[r*5+c]!=null)life[r*6+c]=oldLife[r*5+c]}board.push('')}width=6;await fx('expand',{side:'right',row:[5,11,17,23,29]});msg='示範向右擴張：5×5 → 6×5，沒有缺角。'}
+else{feedback(['選擇紅色 X 以爆破。','先選第一顆 O。','選擇壽命剩 1 的 O。','選擇要封鎖的空格。','選擇幻影棋子的空格。'][type]);return}}
+else if(type===0){board[i]='';await fx('blast',{i,owner:'X'});msg='爆破成功，對手棋子消失。'}
+else if(type===1){if(stage===1){stage=2;feedback('選擇第二顆 X，交換兩顆棋子。');return} [board[6],board[8]]=[board[8],board[6]];delete life[6];life[8]=1;await fx('swap',{i:8,first:6,owner:'X',firstOwner:'O'});msg='兩顆棋子交換位置，壽命不重置。'}
+else if(type===2){life[i]=6;await fx('anchor',{i,owner:'O'});msg='固定成功，棋子壽命恢復為 6。'}
+else if(type===3){blocked=i;await fx('seal',{i,owner:'O'});msg='封鎖成功，接下來兩次操作無法使用此格。'}
+else if(type===4){board[i]='O';life[i]=1;await fx('phantom',{i,owner:'O'});msg='幻影棋子生成，只存活一個己方回合。'}}
+done=true;feedback(msg)}catch(e){console.error(e);feedback('動畫發生錯誤，請重試本課。')}finally{locked=false;render()}}
+$('tutorialHome').onclick=()=>{lesson=0;page('tutorial');init()};$('tutorialBack').onclick=()=>{if(!locked)page('home')};$('tutorialPrev').onclick=()=>{if(!locked&&lesson>0){lesson--;init()}};$('tutorialRetry').onclick=()=>{if(!locked)init()};$('tutorialNext').onclick=()=>{if(locked||!done)return;if(lesson===10){page('home');return}lesson++;init()};items.forEach((v,i)=>{let b=document.createElement('button');b.innerHTML=v[0]+' '+v[1];b.onclick=()=>{if(locked)return;lesson=i+3;init();$('tutorialSkillInfo').textContent=v[1]+'：'+v[2];B().scrollIntoView({block:'center',behavior:'smooth'})};$('tutorialSkills').append(b)});
+})();
