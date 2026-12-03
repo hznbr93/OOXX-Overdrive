@@ -36,3 +36,7 @@ V0.17.1：五連線動畫改用棋盤內 SVG，依實際勝利棋子中心定位
 - Master gain ceiling 0.65 → 2.6 (+12 dB before compression); music bus ×1.4.
 - Faster peak compression and soft output ceiling; existing settings retained.
 - No gameplay changes.
+
+## V0.19.2
+- 硬幣翻轉使用中性銀色，落定才顯示陣營色。
+- 強化硬幣高頻非諧波金屬共振與落地彈跳聲。

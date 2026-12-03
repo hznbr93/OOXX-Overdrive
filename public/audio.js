@@ -14,7 +14,8 @@ const OoxxAudio=(()=>{
  function musicTick(){if(!ctx||ctx.state!=='running'||document.hidden){nextBeat=0;return}if(!nextBeat||nextBeat<ctx.currentTime-.2)nextBeat=ctx.currentTime+.04;const step=60/96/2;while(nextBeat<ctx.currentTime+.16){let j=beat%8,bar=Math.floor(beat/8)%16,ch=progression[Math.floor(bar/2)%4],delay=nextBeat-ctx.currentTime;if(j===0){for(const n of ch.slice(1))musicVoice(n,step*8.8,.021,delay,'triangle',.7);}if(j===0||j===4)musicVoice(ch[0]-12,step*3.5,.095,delay,'sine',.025);if([0,2,3,5,6].includes(j)){let n=ch[1+([0,1,2,3,1,2,3,0][j]+Math.floor(bar/8))%4]+12;musicVoice(n,step*1.8,.035,delay,'sine',.018);musicVoice(n,step*1.6,.009,delay+step*.72,'triangle',.025);}if(j===0||j===4)musicVoice(31,.19,.045,delay,'sine',.006);beat=(beat+1)%128;nextBeat+=step;}}
  function startMusic(){if(musicTimer!==null)return;musicTick();musicTimer=setInterval(musicTick,70);}
  // Inharmonic damped resonances simulate a small struck metal coin.
- function metalHit(delay,strength,duration){let t=ctx.currentTime+delay;for(const [f,a,decay] of [[1760,.19,1],[2913,.14,.78],[4387,.10,.54],[6329,.065,.36],[8231,.035,.23]]){let o=ctx.createOscillator(),v=ctx.createGain(),d=duration*decay;o.frequency.value=f*(.985+Math.random()*.03);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(a*strength,t+.0015);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(buses.sfx);o.start(t);o.stop(t+d+.01);}hiss(.025,.12*strength,8500,4200,delay,'highpass');}
+ function metalHit(delay,strength,duration){let t=ctx.currentTime+delay;const modes=[[2371,.10,1],[3479,.18,.94],[4817,.20,.80],[5963,.15,.68],[7139,.11,.52],[8971,.08,.36],[10943,.035,.20]];for(const [f,a,decay] of modes){if(f>=ctx.sampleRate*.46)continue;let o=ctx.createOscillator(),v=ctx.createGain(),d=duration*decay;o.frequency.value=f*(.996+Math.random()*.008);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(a*strength,t+.0005);v.gain.exponentialRampToValueAtTime(Math.max(.00011,a*strength*.19),t+d*.23);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(buses.sfx);o.start(t);o.stop(t+d+.01);}hiss(.015,.18*strength,9500,4500,delay,'highpass');}
+
  function play(k,e={}){if(!ctx||ctx.state!=='running'||settings.mute)return;try{switch(k){
  case 'hover':tone(620,760,.055,.035,'sine',0,'ui');break;
  case 'click':tone(420,680,.11,.10,'triangle',0,'ui');break;
@@ -29,7 +30,7 @@ const OoxxAudio=(()=>{
  case 'anchor':tone(140,420,.42,.13,'triangle');tone(280,840,.42,.06,'sine');chord([330,495,660],.29,.025,.09);tone(115,85,.22,.21,'triangle',.53);break;
  case 'seal':tone(180,65,.38,.22,'triangle');hiss(.18,.17,4200,450,.12);tone(740,370,.22,.10,'square',.29);break;
  case 'phantom':tone(220,440,.65,.11);tone(333,660,.68,.07,'sine',.02);hiss(.58,.10,400,2600,0,'bandpass');break;
- case 'coin':metalHit(0,.85,.24);hiss(.17,.035,6200,2300,.04,'bandpass');metalHit(1.08,1,.31);metalHit(1.19,.56,.18);metalHit(1.27,.34,.12);metalHit(1.325,.21,.09);metalHit(1.36,.12,.065);break;
+ case 'coin':metalHit(0,.75,.28);metalHit(1.10,1,.36);metalHit(1.21,.65,.22);metalHit(1.29,.46,.16);metalHit(1.345,.32,.12);metalHit(1.385,.23,.09);metalHit(1.414,.15,.065);metalHit(1.435,.10,.05);break;
  case 'expand':for(let i=0;i<Math.min(11,e.row?.length||5);i++){let f=180*Math.pow(1.13,i);tone(f,f*1.5,.18,.09,'triangle',i*.045)}hiss(.47,.10,450,3200);break;
  case 'award':if(e.line?.length===5)chord([262,330,392,494,660],.20,.095,.11);break;
  case 'regionWin':chord([392,494,587],.34,.07,.13);break;
