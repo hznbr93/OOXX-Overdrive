@@ -79,3 +79,5 @@ V0.24.4：斷線期間照常計時，超時換手，不計入連續三次超時�
 
 ## V0.25
 Mobile controls moved directly under body to avoid backdrop-filter fixed-position containing block.
+
+V0.25.1：私人房間等待頁顯示房間代碼與複製按鈕；加入後進入對戰。
