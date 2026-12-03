@@ -20,6 +20,7 @@ function finish(){let a=microWin(s.turn),b=microWin(other(s.turn));if(a||b){awar
 function award(p,why){let i=s.area;s.macro[i]=p;note(`${p} 取得區域 ${i+1}（${why}）`);s.area=null;s.pending=null;s.item=null;s.selected=null;if(win(s.macro.map(x=>x===p)))s.over=p;else if(s.macro.every(Boolean))s.over='draw';else s.chooser=other(s.chooser);changed()}
 
 function action(type,i){if(s.over)return;if(type==='choose')choose(i);if(type==='cell')clickCell(i);if(type==='cancel'&&!s.pending){s.selected=null;changed()}if(type==='pass'&&s.area!==null&&!s.pending&&!free().length){note(`${s.turn} 無合法操作，略過`);finish()}}
-return {reset,action,snapshot:()=>({s,config,history}),items};
+function forfeit(winner,reason){if(s.over)return;s.over=winner;s.pending=null;s.selected=null;s.item=null;note(`${other(winner)} ${reason}，${winner} 贏得整場對戰`);changed()}
+return {reset,action,forfeit,snapshot:()=>({s,config,history}),items};
 }
 if(typeof module!=="undefined")module.exports=createGame;
