@@ -76,3 +76,6 @@ V0.24.4：斷線期間照常計時，超時換手，不計入連續三次超時�
 
 ## V0.24.5
 手機版對戰按鈕固定於底部，保留原本模式及投降邏輯。
+
+## V0.24.6
+Mobile controls moved directly under body to avoid backdrop-filter fixed-position containing block.
