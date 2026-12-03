@@ -1,4 +1,4 @@
-# OOXX Overdrive V0.16
+# OOXX Overdrive V0.17
 Node.js 20+；npm start，開啟 http://localhost:3000。
 Render：將本資料夾內的檔案（public、server.js、package.json）上傳至 GitHub 根目錄，Root Directory 留空，Build Command npm install，Start Command npm start。不要上傳 accounts.json。
 首頁提供帳密註冊/登入與遊客；一般配對採固定規則，私人房間採房主建立時的設定。單機設定於開局前選擇。
@@ -13,3 +13,5 @@ V0.14：結算視窗主色依獲勝方（O 藍、X 紅），比分固定 O 藍 X
 V0.15：滿版動態主選單、左側文字選單、右上帳號功能、線上與單機子選單共用背景。
 
 V0.16：統一全站深色紅藍美術，七種道具改為內嵌 SVG 圖示，保留遊戲規則與伺服器。
+
+V0.17：七種技能與棋子、回合、區域勝利及結算動畫。伺服器引擎提供帶序號的事件，客戶端依序播放並暫停本地輸入；支援減少動態效果設定。
