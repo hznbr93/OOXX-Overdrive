@@ -31,3 +31,8 @@ V0.17.1：五連線動畫改用棋盤內 SVG，依實際勝利棋子中心定位
 - 新增背景音樂獨立音量，預設 35%，沿用既有音量設定。
 - 硬幣改為非諧波金屬共振、彈起及落地彈跳音，與翻轉動畫時間對應。
 - 背景音樂在首次互動啟動，頁面隱藏時停止排程。
+
+## V0.19.1
+- Master gain ceiling 0.65 → 2.6 (+12 dB before compression); music bus ×1.4.
+- Faster peak compression and soft output ceiling; existing settings retained.
+- No gameplay changes.
