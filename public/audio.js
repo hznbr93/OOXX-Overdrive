@@ -17,6 +17,8 @@ const OoxxAudio=(()=>{
  function metalHit(delay,strength,duration){let t=ctx.currentTime+delay;const modes=[[2371,.10,1],[3479,.18,.94],[4817,.20,.80],[5963,.15,.68],[7139,.11,.52],[8971,.08,.36],[10943,.035,.20]];for(const [f,a,decay] of modes){if(f>=ctx.sampleRate*.46)continue;let o=ctx.createOscillator(),v=ctx.createGain(),d=duration*decay;o.frequency.value=f*(.996+Math.random()*.008);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(a*strength,t+.0005);v.gain.exponentialRampToValueAtTime(Math.max(.00011,a*strength*.19),t+d*.23);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(buses.sfx);o.start(t);o.stop(t+d+.01);}hiss(.015,.18*strength,9500,4500,delay,'highpass');}
 
  function play(k,e={}){if(!ctx||ctx.state!=='running'||settings.mute)return;try{switch(k){
+ case 'invalid':tone(155,90,.12,.08,'triangle',0,'ui');break;
+ case 'countdown':tone(780,780,.10,.075,'sine');break;
  case 'hover':tone(620,760,.055,.035,'sine',0,'ui');break;
  case 'click':tone(420,680,.11,.10,'triangle',0,'ui');break;
  case 'back':tone(480,240,.13,.08,'sine',0,'ui');break;
