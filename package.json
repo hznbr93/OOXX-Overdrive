@@ -1,1 +1,1 @@
-{"name":"ooxx-overdrive","version":"0.11.0","private":true,"scripts":{"start":"node server.js"},"engines":{"node":">=20"}}
+{"name":"ooxx-overdrive","version":"0.12.0","private":true,"scripts":{"start":"node server.js"},"engines":{"node":">=20"}}

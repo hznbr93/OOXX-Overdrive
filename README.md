@@ -1,5 +1,7 @@
-# OOXX Overdrive V0.11
+# OOXX Overdrive V0.12
 Node.js 20+；npm start，開啟 http://localhost:3000。
 Render：將本資料夾內的檔案（public、server.js、package.json）上傳至 GitHub 根目錄，Root Directory 留空，Build Command npm install，Start Command npm start。不要上傳 accounts.json。
-首頁提供帳密註冊/登入與遊客；排位需要登入，與一般配對隔離，目前沒有積分。一般及排位採固定規則，私人房間採房主建立時的設定。單機設定於開局前選擇。
+首頁提供帳密註冊/登入與遊客；一般配對採固定規則，私人房間採房主建立時的設定。單機設定於開局前選擇。
 帳號以 scrypt 加鹽雜湊儲存於 accounts.json；可用 ACCOUNTS_FILE 指向持久化磁碟上的檔案。Render 免費服務的本機檔案不保證跨部署或重啟保留，正式帳號服務需要持久化資料庫或磁碟。登入 session 在記憶體中，重新整理後需要重新登入；遊戲房間同樣暫存。無 email 或密碼復原功能。
+
+V0.12：移除排位模式；回合提示顯示棋子、玩家名稱與操作，使用藍紅色高對比提示。
