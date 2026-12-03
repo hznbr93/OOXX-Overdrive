@@ -16,7 +16,8 @@ function plan(s,config){
  return opts.sort((a,b)=>b.score-a.score)[0]||{score:evaluate(b),actions:[]};}
  if(s.pending)return bestOptions(s.b,s.pending.type,s.pending.first).actions;
  let candidates=[];for(const i of free){for(const from of [null,...(s.n[p]>=2?own.filter(j=>Math.abs(i%N-j%N)+Math.abs(Math.floor(i/N)-Math.floor(j/N))===1):[])]){let b=s.b.slice();if(from!==null)b[from]=null;b[i]={owner:p,expire:s.n[p]+life};let score=evaluate(b);if(s.item?.pos===i){let type=s.item.type;if(type===5)score=evaluate(s.b)<-700?500:-250;else if(type<5)score=bestOptions(b,type).score;else score+=4;}score+=from===null?3:0;candidates.push({score,actions:from===null?[['cell',i]]:[['cell',from],['cell',i]]});}}
- candidates.sort((a,b)=>b.score-a.score);return candidates[0]?.actions||[['pass']];
+ if(config.difficulty==='hard'){for(const c of candidates){const dest=c.actions.at(-1)[1],from=c.actions.length>1?c.actions[0][1]:null,b=s.b.slice();if(from!==null)b[from]=null;b[dest]={owner:p,expire:s.n[p]+life};if(s.item?.pos===dest||c.score>=1000000)continue;let worst=Infinity;for(const j of free){if(b[j])continue;let next=b.slice();next[j]={owner:q,expire:s.n[q]+life+1};worst=Math.min(worst,evaluate(next))}if(Number.isFinite(worst))c.score=c.score*.35+worst*.65;}}
+ candidates.sort((a,b)=>b.score-a.score);if(config.difficulty==='easy'&&candidates.length>1&&Math.random()<.55)return candidates[Math.floor(Math.random()*candidates.length)].actions;return candidates[0]?.actions||[['pass']];
 }
 root.ooxxAI=plan;if(typeof module!=='undefined')module.exports=plan;
 })(typeof globalThis!=='undefined'?globalThis:this);
